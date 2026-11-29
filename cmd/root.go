@@ -28,6 +28,20 @@ var rootCmd = &cobra.Command{
 	Version:       version,
 	SilenceUsage:  true,
 	SilenceErrors: true,
+	// A script that asks for -o jsno must fail, not get a table and exit 0.
+	PersistentPreRunE: func(cmd *cobra.Command, args []string) error {
+		return validateOutput(resolveOutput())
+	},
+}
+
+// validateOutput refuses an output format that no printer knows. The value
+// comes from -o or from the global config's output key.
+func validateOutput(format string) error {
+	switch format {
+	case "", "table", "json", "yaml":
+		return nil
+	}
+	return fmt.Errorf("unknown output format %q: use table, json or yaml", format)
 }
 
 // Execute runs the root command and exits with an appropriate status code.

@@ -10,6 +10,21 @@ that period, and this file starts where the versioned releases do.
 
 ## [Unreleased]
 
+### Added
+
+- **`stone auth login --password-stdin`** reads the password from the first
+  line of stdin, as `docker login --password-stdin` does, so a script does not
+  put it on the command line where `ps` and shell history can see it. It needs
+  `--email`, because the email prompt also reads stdin, and it refuses
+  `--password` beside it.
+
+### Fixed
+
+- **An unknown output format is an error.** `-o jsno`, or a bad `output` key
+  in the global config, printed a table and exited `0`, so a script that
+  meant to ask for JSON parsed a table. Every command now refuses it with exit
+  status `1` before it does anything. `table`, `json` and `yaml` are unchanged.
+
 ## [0.12.0] - 2026-11-22
 
 **Templates.** `stone apply --template contract/` onboards the current

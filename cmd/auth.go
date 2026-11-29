@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"strings"
 	"time"
@@ -30,6 +31,22 @@ var authLoginCmd = &cobra.Command{
 		collection, _ := cmd.Flags().GetString("collection")
 		email, _ := cmd.Flags().GetString("email")
 		password, _ := cmd.Flags().GetString("password")
+		passwordStdin, _ := cmd.Flags().GetBool("password-stdin")
+
+		if passwordStdin {
+			// The email prompt also reads stdin, so it must come from a flag.
+			if password != "" {
+				return errors.New("--password and --password-stdin cannot be used together")
+			}
+			if email == "" {
+				return errors.New("--password-stdin needs --email")
+			}
+			pw, err := readPasswordStdin(os.Stdin)
+			if err != nil {
+				return err
+			}
+			password = pw
+		}
 
 		if collection == "" {
 			if c.Auth.Collection != "" {
@@ -162,8 +179,24 @@ var authWhoamiCmd = &cobra.Command{
 func init() {
 	authLoginCmd.Flags().String("collection", "", "auth collection (default: users)")
 	authLoginCmd.Flags().String("email", "", "email/identity (prompted if not set)")
-	authLoginCmd.Flags().String("password", "", "password (prompted if not set)")
+	authLoginCmd.Flags().String("password", "", "password (prompted if not set; visible to ps, prefer --password-stdin in scripts)")
+	authLoginCmd.Flags().Bool("password-stdin", false, "read the password from the first line of stdin (needs --email)")
 
 	authCmd.AddCommand(authLoginCmd, authLogoutCmd, authWhoamiCmd)
 	rootCmd.AddCommand(authCmd)
+}
+
+// readPasswordStdin reads the password from the first line of r, as
+// `docker login --password-stdin` does. The line ending is removed; other
+// whitespace is part of the password.
+func readPasswordStdin(r io.Reader) (string, error) {
+	line, err := bufio.NewReader(r).ReadString('\n')
+	if err != nil && !errors.Is(err, io.EOF) {
+		return "", fmt.Errorf("read password from stdin: %w", err)
+	}
+	line = strings.TrimSuffix(strings.TrimSuffix(line, "\n"), "\r")
+	if line == "" {
+		return "", errors.New("--password-stdin: stdin held no password")
+	}
+	return line, nil
 }
