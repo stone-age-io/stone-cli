@@ -21,7 +21,7 @@ the Control Plane — that it talks to.
 
 ```sh
 # 1) Get the binary -- prebuilt, for the platform you are on
-VERSION=0.12.0
+VERSION=0.13.0
 curl -sSLO https://github.com/stone-age-io/stone-cli/releases/download/v${VERSION}/stone_${VERSION}_linux_amd64.tar.gz
 tar xzf stone_${VERSION}_linux_amd64.tar.gz     # unpacks ./stone, LICENSE, README.md, SKILLS.md
 
@@ -36,6 +36,7 @@ tar xzf stone_${VERSION}_linux_amd64.tar.gz     # unpacks ./stone, LICENSE, READ
 
 # 3) Log in
 ./stone auth login          # prompts for email + password
+#    In a script: echo "$PW" | ./stone auth login --email you@example.com --password-stdin
 ./stone auth whoami
 
 # 4) Pick an organization (mirrors users.current_organization on the server,

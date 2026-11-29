@@ -10,6 +10,13 @@ that period, and this file starts where the versioned releases do.
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-11-29
+
+**Safer scripting.** `stone auth login --password-stdin` keeps the password
+off the command line, and an unknown `-o` value is an error, not a table.
+Works with platform v0.22.0. Nothing changes for a command that already
+works.
+
 ### Added
 
 - **`stone auth login --password-stdin`** reads the password from the first
@@ -973,7 +980,8 @@ Summarising the state at first tag rather than the path to it:
 - `auth login` is interactive by design; credentials cannot be discovered by the
   CLI, which is also what stops an assistant authenticating as you.
 
-[Unreleased]: https://github.com/stone-age-io/stone-cli/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/stone-age-io/stone-cli/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/stone-age-io/stone-cli/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/stone-age-io/stone-cli/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/stone-age-io/stone-cli/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/stone-age-io/stone-cli/compare/v0.9.0...v0.10.0
