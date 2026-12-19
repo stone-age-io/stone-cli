@@ -10,6 +10,16 @@ that period, and this file starts where the versioned releases do.
 
 ## [Unreleased]
 
+### Fixed
+
+- **An unknown subcommand under a group is an error.** `stone js bucket info
+  twin` (the bucket commands are under `kv`) printed `js`'s help and exited 0,
+  so a script took it for success. The platform's demo setup skipped creating
+  a bucket because of it. Every command that only groups others now exits 1 on
+  a word that names none of them, saying which word and suggesting a near one.
+  A bare group, such as `stone js`, still prints its help and exits 0. The
+  root command already refused an unknown word.
+
 ## [0.14.0] - 2026-12-19
 
 **Inventory grants.** `stone thing update --reads-inventory` lets a Thing,

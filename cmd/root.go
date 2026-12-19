@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/spf13/cobra"
 	"github.com/stone-age-io/stone-cli/internal/ctx"
@@ -46,6 +47,7 @@ func validateOutput(format string) error {
 
 // Execute runs the root command and exits with an appropriate status code.
 func Execute() {
+	refuseUnknownSubcommands(rootCmd)
 	if err := rootCmd.Execute(); err != nil {
 		var exit exitError
 		if errors.As(err, &exit) {
@@ -64,6 +66,37 @@ func init() {
 
 	// Subcommands are wired up in their own init() funcs by importing them
 	// indirectly via this package; see individual command files.
+}
+
+// refuseUnknownSubcommands gives every command that only groups others a RunE,
+// so a word that names no subcommand is an error. Cobra checks that only on
+// the root. Below it, a command with no Run prints its help and returns nil
+// before it looks at its arguments, so `stone js bucket info twin` (bucket is
+// under kv) printed js's help and exited 0, and a script took it for success.
+//
+// A bare group (`stone js`) still prints its help and exits 0: that is a
+// request for help, not a mistake.
+func refuseUnknownSubcommands(c *cobra.Command) {
+	for _, sub := range c.Commands() {
+		refuseUnknownSubcommands(sub)
+	}
+	if !c.HasParent() || !c.HasSubCommands() || c.Runnable() {
+		return
+	}
+	c.RunE = func(cmd *cobra.Command, args []string) error {
+		if len(args) == 0 {
+			return cmd.Help()
+		}
+		msg := fmt.Sprintf("unknown command %q for %q", args[0], cmd.CommandPath())
+		// Cobra's own default, which only its unexported findSuggestions sets.
+		if cmd.SuggestionsMinimumDistance <= 0 {
+			cmd.SuggestionsMinimumDistance = 2
+		}
+		if s := cmd.SuggestionsFor(args[0]); len(s) > 0 {
+			msg += "\n\nDid you mean this?\n\t" + strings.Join(s, "\n\t")
+		}
+		return fmt.Errorf("%s\nRun '%s --help' for its commands", msg, cmd.CommandPath())
+	}
 }
 
 // newPBClient is the canonical way commands construct a PocketBase client.
