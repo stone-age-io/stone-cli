@@ -143,6 +143,8 @@ pb-nebula v0.8.0).
 - `link` takes `--nats-user <id>` / `--nebula-host <id>`.
 - Attaching either identity is owner/admin. Both modes at `none` is member-level.
 
+`--reads-inventory` (platform v0.27.0+, owner/admin) lets a Thing read its whole organization's inventory through `GET /api/me/inventory`, which the history service uses. `provision` cannot set it: follow with `stone thing update <code> --reads-inventory`. It is a grant, not a label, so confirm before setting it.
+
 Use plain `thing create` when the goal is an inventory record (and for anything
 that will round-trip through `pull`/`apply`), `provision` when the goal is a
 device that can connect.
@@ -237,7 +239,7 @@ stone js apply --domain <thing>   # apply jetstream/domains/<code>/ to that leaf
 stone nats sync-context                               # re-issue per-org creds after rotation
 ```
 
-`--domain` reaches a leaf through the hub. The hub forwards only what the leaf's uplink credential (the thing's NATS user) may subscribe to, so its NATS role needs `$JS.<code>.API.>` or `$JS.*.API.>` on subscribe. The demo `gateway` role lacks it, and the command then fails with "no responders" and names this cause.
+`--domain` reaches a leaf through the hub. The hub forwards only what the leaf's uplink credential (the thing's NATS user) may subscribe to, so its NATS role needs `$JS.<code>.API.>` or `$JS.*.API.>` on subscribe. The demo `gateway` role has it from platform v0.20.1; a hand-written role may not, and the command then fails with "no responders" and names this cause.
 
 `stone nats sync-context` is the rotation hook: re-run after `stone nats-user update <id> --regenerate` or `--revoke`, or any time the linked `nats_users` record's `creds_file` changes.
 

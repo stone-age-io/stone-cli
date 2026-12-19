@@ -168,6 +168,7 @@ stone thing provision --code gw-01 --name "Gateway 01"   --type gateway --locati
 - `auto` Nebula requires `--nebula-network` **and** `--nebula-ip`; no address is allocated for you.
 - Email and password are server-generated. **The password prints once** — capture it in the same step or it is gone.
 - Attaching either identity requires owner/admin.
+- `provision` cannot grant `--reads-inventory` (platform v0.27.0+): a Thing that must read the organization's inventory through `GET /api/me/inventory` (the history service) needs `stone thing update <code> --reads-inventory` afterwards. Owner/admin; without it the route answers 403.
 
 ### Accepting an invitation
 

@@ -553,6 +553,16 @@ NATS identity and its Nebula host inside **one server-side transaction**. Doing
 it as three separate writes is what the route exists to replace: a failure on the
 third left a signed NATS credential and an allocated overlay IP owned by nothing.
 
+**Reading the inventory.** A Thing that runs the history service (or anything
+else that needs the organization's Things and Locations by code, name, type and
+path) calls the platform's `GET /api/me/inventory`, which refuses it with a 403
+until an owner or admin grants it. The route does not take the grant, so set it
+afterwards (platform v0.27.0+):
+
+```sh
+./stone thing update hist-01 --reads-inventory          # --reads-inventory=false withdraws it
+```
+
 **Device-held keys.** Add `--nats-device-key` and `--nebula-device-key` and the
 device makes its own key pairs: the platform holds only the public halves, so a
 stolen platform database holds no working credential for it. No credential is
@@ -742,7 +752,8 @@ sending anything, a file whose domain (its `domain` key, or the
 The hub forwards a request to a leaf only if the leaf's **uplink credential**
 (the Thing's own NATS user) may subscribe to it. Its NATS role needs
 `$JS.<code>.API.>` or `$JS.*.API.>` on its subscribe list. The demo seed's
-`gateway` role does not have it. Without it, the command stops with an error
+`gateway` role has it from platform v0.20.1; a role you wrote yourself, or a
+database seeded earlier, may not. Without it, the command stops with an error
 that names both causes: the leaf is not connected, or the uplink filters the
 request. Your own NATS user also needs to publish to `$JS.*.API.>`.
 

@@ -244,9 +244,11 @@ func connectNATS(t *testing.T, url string, opts ...nats.Option) *nats.Conn {
 	return nc
 }
 
-// The `gateway` role the platform's demo seed gives an edge site
-// (internal/demoseed/contract.go): it lets a leaf's local services reach the
-// hub's JetStream, but not the hub reach the leaf's.
+// A gateway role that lets a leaf's local services reach the hub's JetStream,
+// but not the hub reach the leaf's: the shape of the platform demo seed's
+// `gateway` role (internal/demoseed/contract.go) before v0.20.1 added
+// `$JS.*.API.>` to its subscribe list. The subject roots are the old ones too;
+// they do not matter here, only whether `$JS.*.API.>` is on the list.
 var (
 	gatewayRolePub = []string{"telemetry.>", "event.>", "status.>", "gateway.>", "acc.>", "kiosk.>", "_INBOX.>", "$JS.API.>", "$KV.>"}
 	gatewayRoleSub = []string{"telemetry.>", "event.>", "status.>", "gateway.>", "acc.>", "kiosk.>", "cmd.>", "config.>", "_INBOX.>", "$SRV.>"}
@@ -449,16 +451,17 @@ func TestJSDomainReachesALeaf(t *testing.T) {
 	}
 }
 
-// TestJSDomainNeedsTheUplinkToAllowIt pins why the demo `gateway` role cannot
-// carry `--domain`: the hub forwards to a leaf only what the uplink credential
-// may subscribe to. checkJSDomain must say so rather than time out.
+// TestJSDomainNeedsTheUplinkToAllowIt pins why a role without `$JS.*.API.>`
+// cannot carry `--domain` (the demo `gateway` role was one until platform
+// v0.20.1): the hub forwards to a leaf only what the uplink credential may
+// subscribe to. checkJSDomain must say so rather than time out.
 func TestJSDomainNeedsTheUplinkToAllowIt(t *testing.T) {
 	cases := []struct {
 		name string
 		sub  []string
 		ok   bool
 	}{
-		{"demo gateway role", gatewayRoleSub, false},
+		{"gateway role without the domain API", gatewayRoleSub, false},
 		{"gateway role plus the domain API", append(append([]string{}, gatewayRoleSub...), "$JS.*.API.>"), true},
 	}
 	for _, tc := range cases {

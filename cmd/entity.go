@@ -172,6 +172,12 @@ var entitySpecs = []EntitySpec{
 			// (pb-nats suspends it) and nebula_hosts row (blocklisted across the
 			// CA once peer configs are redeployed). Owner/admin only.
 			{Name: "active", Type: FBool, Help: "in service; false DECOMMISSIONS: blocks sign-in, kills issued tokens, suspends the linked NATS identity, and blocklists the linked Nebula host on config redeploy. Both identities stay down until this is true again (owner/admin)"},
+			// Platform v0.27.0 (ADR 0010). A grant, not a label: the platform
+			// checks it on every GET /api/me/inventory a Thing session makes, and
+			// no hook acts on the change, so pull keeps it. Both things rules
+			// refuse it from a member. POST /api/org/things takes no such field,
+			// so a provisioned Thing gets it by a later update.
+			{Name: "reads_inventory", Type: FBool, Help: "let this thing read the whole organization's inventory (every Thing and Location by code, name, type and path) through GET /api/me/inventory, as the history service does; off by default (owner/admin; platform v0.27.0+)"},
 		},
 	},
 	{

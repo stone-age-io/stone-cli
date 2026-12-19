@@ -108,6 +108,13 @@ intentional — do not "fix" them:
   on purpose (see `deliberatelyOmitted`) while remaining the right things to
   `--filter` on.
 
+`things.reads_inventory` (platform v0.27.0) is a plain writable flag and **is**
+pulled: it is the grant `GET /api/me/inventory` checks on every request, and no
+hook acts on the change, so there is nothing for a stale value to trigger
+beyond what apply's `updated` lock already guards. Both things rules refuse it
+from a member, on create as well as update. `POST /api/org/things` takes no
+such field, so `thing provision` cannot set it; that is a later `update`.
+
 Conversely, `things.active` **is** a writable flag, and it is not a label: the
 platform's `hooks/active_flag.go` treats the flip as a decommission (refreshes
 `tokenKey` to kill live sessions, sets `revoke` on the linked NATS identity).
@@ -193,7 +200,12 @@ be attached to nothing, silently.
 `/api/me/leaf-config` and `/api/client-config` are deliberately NOT wrapped: the
 first requires a `things` session (an agent on the box asks for it, not an
 operator at a terminal), and the second answers a question the browser has and
-this CLI does not.
+this CLI does not. The same goes for the other `things`-session routes —
+`/api/me/account-jwt` (a gateway refreshing its leaf), `/api/me/keys` (a device
+enrolling its own keys) and `/api/me/inventory` (the history service reading
+its organization's inventory; platform v0.27.0) — and for `/api/ready`, which is
+a readiness probe for whoever runs the server. What the CLI does own for the
+inventory route is the grant: `thing update --reads-inventory`.
 
 ### Library-owned fields
 
@@ -294,7 +306,7 @@ The matching shape lives in `natsCtxFile` and must stay compatible with both nat
 - **The org a connection reaches is the nats-cli context's, not `current_organization`**: `org switch --no-nats` moves the latter without the former. `jsConnOrg` reads the `org-id=` stone writes into the context's description (`natsx.ContextOrgID`) and stops when it disagrees with the current organization; pull labels files with it, and apply refuses a file of another org unless `--any-org`.
 - **`--domain <thing>` targets an edge site's leaf node**, whose JetStream domain is its Thing's code (the platform computes it, never stores it; the agent writes it into `nats-leaf.conf`). `resolveJSDomain` runs the argument through `resolveRecordID` and then reads the record's `code`, so a typo is "no thing" rather than a request no leaf answers, and an id or differently cased code becomes the exact domain. `openJSDomain` overrides the nats context's `JSDomain`; everything downstream (`newJSAPI`, nats.go's KV calls) follows `js.Options().Domain`. Layout: the hub stays at `jetstream/streams|kv/`; a leaf is `jetstream/domains/<code>/streams|kv/`. Pulled leaf files record `domain: <code>` the way they record `organization`; hub files record none unless the nats context itself names a domain. A file's domain is its key, else its `domains/<code>/` directory, else the hub (`jsFile.domain`, `belongsTo`). Apply refuses a mismatch before sending, like the org check, but with no override: copy the file and fix its key instead. The hub's walk skips `domains/` (`readJSFiles`). There is no `--domain` on the other `js` commands yet.
 - **`js apply` with no paths takes an existing but empty workspace as "declares nothing"** (`jsApplyFiles`), and `js pull` always creates `streams/` and `kv/`: an org whose hub has no streams and whose config is all on leaves must pass a drift check. A never-pulled directory, or paths holding no files, still error.
-- **Reaching a leaf depends on the uplink credential, not on the caller.** The hub forwards to a leaf only what the leaf's uplink user (the Thing's NATS user) may *subscribe* to, so its role needs `$JS.<code>.API.>` or `$JS.*.API.>`. The demo seed's `gateway` role (platform `internal/demoseed/contract.go`) does not have it, and the result is a fast "no responders", not a timeout. `checkJSDomain` probes `$JS.<code>.API.INFO` first, and `jsAPI.noResponders` names both causes: the leaf is offline, or the uplink filters the request. This was checked against nats-server 2.14 in operator mode, with a leaf shaped like the agent's `buildLeafConf`. `TestJSDomainNeedsTheUplinkToAllowIt` pins it with config-file users. **Live check (platform v0.20.0 + demo seed, `GW-KC-01` as a real operator-mode leaf):** confirmed; after the role gained `$JS.*.API.>` the error stayed until the leaf re-fetched `/api/me/leaf-config` and reconnected, because the permission travels in the user JWT the leaf presented. So a role change is not enough on its own, and the docs say so.
+- **Reaching a leaf depends on the uplink credential, not on the caller.** The hub forwards to a leaf only what the leaf's uplink user (the Thing's NATS user) may *subscribe* to, so its role needs `$JS.<code>.API.>` or `$JS.*.API.>`. The demo seed's `gateway` role (platform `internal/demoseed/contract.go`) has it since platform v0.20.1; a role without it gets a fast "no responders", not a timeout. `checkJSDomain` probes `$JS.<code>.API.INFO` first, and `jsAPI.noResponders` names both causes: the leaf is offline, or the uplink filters the request. This was checked against nats-server 2.14 in operator mode, with a leaf shaped like the agent's `buildLeafConf`. `TestJSDomainNeedsTheUplinkToAllowIt` pins it with config-file users. **Live check (platform v0.20.0 + demo seed, `GW-KC-01` as a real operator-mode leaf):** confirmed; after the role gained `$JS.*.API.>` the error stayed until the leaf re-fetched `/api/me/leaf-config` and reconnected, because the permission travels in the user JWT the leaf presented. So a role change is not enough on its own, and the docs say so.
 - The e2e tests in `cmd/jsync_test.go` start the `nats-server` on `PATH` and skip without one. They are the only tests of the raw API and the KV mapping, so run them with a server installed before changing either. `startEdgeSite` brings up a hub plus one leaf in domain `s01`; `TestJSDomainReachesALeaf` round-trips through it.
 
 ### PocketBase client conventions

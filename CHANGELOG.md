@@ -10,6 +10,37 @@ that period, and this file starts where the versioned releases do.
 
 ## [Unreleased]
 
+### Added
+
+- **`stone thing create|update --reads-inventory`**, for platform v0.27.0's
+  `things.reads_inventory`. It lets a Thing read its whole organization's
+  inventory through `GET /api/me/inventory`, as the history service does.
+  Owner/admin only; the platform refuses it from a member. `thing provision`
+  cannot set it, because the route takes no such field: grant it with
+  `thing update` afterwards. `pull` and `apply` carry it like any other field.
+  Against a platform older than v0.27.0 the collection has no such field, so
+  the write is discarded and the command still reports success.
+
+### Changed
+
+- The vendored platform schema moves from v0.22.0 to v0.27.0. Nothing else in
+  it changed for the CLI.
+
+### Fixed
+
+- **The docs no longer say the demo `gateway` role lacks `$JS.*.API.>`.**
+  The platform's demo seed has had it since v0.20.1, so `js pull --domain`
+  reaches a demo leaf without a role change. A role written by hand, or a
+  database seeded before v0.20.1, may still lack it.
+
+### Notes
+
+- **Platform v0.25.0 (nats-server 2.15.4) tightened subscribe permissions:**
+  a `*` token no longer admits a subscription ending in `>`. A role set with
+  `stone nats-role update --subscribe-permissions '["telemetry.*"]'` that a
+  client used for `telemetry.>` is now refused at subscribe time; write the
+  `>` it means.
+
 ## [0.13.0] - 2026-11-29
 
 **Safer scripting.** `stone auth login --password-stdin` keeps the password
