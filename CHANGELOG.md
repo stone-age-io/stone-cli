@@ -10,6 +10,14 @@ that period, and this file starts where the versioned releases do.
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-19
+
+**Inventory grants.** `stone thing update --reads-inventory` lets a Thing,
+such as the history service, read its organization's inventory through the
+platform's `GET /api/me/inventory`. Works with platform v0.27.0; against an
+older one the flag writes nothing. Nothing changes for a command that already
+works.
+
 ### Added
 
 - **`stone thing create|update --reads-inventory`**, for platform v0.27.0's
@@ -33,7 +41,7 @@ that period, and this file starts where the versioned releases do.
   reaches a demo leaf without a role change. A role written by hand, or a
   database seeded before v0.20.1, may still lack it.
 
-### Notes
+### Upgrading
 
 - **Platform v0.25.0 (nats-server 2.15.4) tightened subscribe permissions:**
   a `*` token no longer admits a subscription ending in `>`. A role set with
@@ -1011,7 +1019,8 @@ Summarising the state at first tag rather than the path to it:
 - `auth login` is interactive by design; credentials cannot be discovered by the
   CLI, which is also what stops an assistant authenticating as you.
 
-[Unreleased]: https://github.com/stone-age-io/stone-cli/compare/v0.13.0...HEAD
+[Unreleased]: https://github.com/stone-age-io/stone-cli/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/stone-age-io/stone-cli/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/stone-age-io/stone-cli/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/stone-age-io/stone-cli/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/stone-age-io/stone-cli/compare/v0.10.0...v0.11.0
