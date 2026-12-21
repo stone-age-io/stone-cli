@@ -10,6 +10,12 @@ that period, and this file starts where the versioned releases do.
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-12-20
+
+**Exit codes a script can trust.** A mistyped subcommand under a group, such
+as `stone js bucket info`, now fails with exit 1 instead of printing help and
+exiting 0. Nothing changes for a command that already works.
+
 ### Fixed
 
 - **An unknown subcommand under a group is an error.** `stone js bucket info
