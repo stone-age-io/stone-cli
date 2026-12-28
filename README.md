@@ -654,8 +654,8 @@ NATS identity, and `--active=true` and `--renew` on its Nebula host, naming the
 Thing. Each would hand the device a working credential while the Thing still
 says it is cut off. Reactivating the Thing is the way back.
 
-Owner/admin only. Note this round-trips through `pull`/`apply`: a workspace file
-carrying `active: false` decommissions real hardware on the next apply.
+Owner/admin only. `pull` never writes `active`, but `apply` sends one written by
+hand: `active: false` in a workspace file decommissions real hardware.
 
 ## NATS roles
 

@@ -39,7 +39,7 @@ build, check `whoami` before believing an empty `ls`.
 
 Step 3 is required for any collection the CLI auto-filters by org (the `OrgScoped` flag in `cmd/entity.go`). That covers everything except `organization` and `membership`. `membership` records *do* carry an `organization` relation, but the CLI deliberately doesn't filter them by current org — users typically want to see their memberships across every org they belong to. `organization` access is gated server-side by `is_operator`.
 
-If the user needs NATS, ensure `--nats-url` was passed at step 1 (or re-run `org switch --nats-url ...`). Without it, `org switch` prints `nats-sync: skipped — no NATS URL on this stone context` and downstream `nats`/`kv` commands fall back to the user's default nats-cli context.
+If the user needs NATS, ensure `--nats-url` was passed at step 1 (or re-run `org switch --nats-url ...`). Without it, `org switch` prints `nats-sync: skipped — no NATS URL on this stone context` and downstream `nats`/`kv` commands stop with an error until a context is set.
 
 ## Output discipline
 
@@ -265,7 +265,7 @@ The `nats-sync: skipped` line is informational, not an error:
 | `membership has no linked nats_user` | platform hasn't provisioned a NATS user for this membership yet |
 | `(--no-nats)` | the flag was passed |
 
-## Credential lifecycle — four distinct operations
+## Credential lifecycle — five distinct operations
 
 Do not substitute one of these for another. They differ in blast radius.
 
@@ -283,7 +283,7 @@ Rules a caller must not get wrong:
 - **`--revoke` is not a suspend.** It hands back a working replacement and leaves the identity active — the leaked file dies, the identity does not. To take an identity out of service, use `--active=false` on the `nats-user` (or, for a device, on its `thing`).
 - **`active` on a `nats-user` is never written by `pull`.** pb-nats acts on its change, so a stale workspace value re-applied would suspend or un-suspend someone. A hand-written `active: false` still applies.
 - **`--active=false` on a thing is destructive to device operation, not a label.** Reactivating issues a *fresh* NATS credential; the previous `.creds` file stays revoked forever and must be replaced on the device. Confirm intent before running it.
-- `active` round-trips through `pull`/`apply`. A workspace file carrying `active: false` decommissions real hardware on the next apply.
+- **`pull` never writes `active` on a thing either**, but `apply` sends one written by hand. `active: false` in a workspace file decommissions real hardware on the next apply.
 - **A deactivated Thing's identities stay down until the Thing comes back.** The platform refuses `--active=true`, `--regenerate` and `--revoke` on its NATS identity, and `--active=true` and `--renew` on its Nebula host, with a 400 naming the Thing. Reactivate the Thing instead.
 - Re-run `stone nats sync-context` after any operation that changes the caller's own credential.
 

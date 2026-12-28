@@ -117,7 +117,8 @@ such field, so `thing provision` cannot set it; that is a later `update`.
 
 Conversely, `things.active` **is** a writable flag, and it is not a label: the
 platform's `hooks/active_flag.go` treats the flip as a decommission (refreshes
-`tokenKey` to kill live sessions, sets `revoke` on the linked NATS identity).
+`tokenKey` to kill live sessions, and copies `active` onto the linked NATS identity
+and Nebula host).
 Help text must say so.
 
 It is only meaningful on **update**. The same hook forces `active = true` on
@@ -216,7 +217,7 @@ created earlier acquires them on the next start. There used to be a hand-kept
 `libraryOwnedFields` list so the drift guard could see them; it is gone,
 because the vendored schema now comes from a live server and has them.
 
-**The floor is pb-nebula v0.3.0** (the platform pins v0.3.3). Against v0.2.0 the
+**The floor is pb-nebula v0.3.0** (the platform pins a later one). Against v0.2.0 the
 two Nebula routes 404, and `--is-relay`, `--unsafe-networks`, `--unsafe-routes`,
 `--preferred-ranges`, `--mtu`, `--tun-device` and `--renew` all name fields the
 collection does not have — so the write is discarded and the command reports
