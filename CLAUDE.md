@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-`stone` is an opinionated Cobra-based CLI for the Stone Age IoT Platform. It talks to a PocketBase server for tenant data (things, locations, schemas, NATS users, Nebula hosts, etc.) and to NATS/JetStream for messaging and KV. Module path: `github.com/stone-age-io/stone-cli`. Go 1.25+.
+`stone` is an opinionated Cobra-based CLI for the Stone Age IoT Platform. It talks to a PocketBase server for tenant data (things, locations, schemas, NATS users, Nebula hosts, etc.) and to NATS/JetStream for messaging and KV. Module path: `github.com/stone-age-io/stone-cli`. Go 1.27.5+.
 
 ## Build / dev
 

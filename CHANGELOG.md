@@ -10,6 +10,15 @@ that period, and this file starts where the versioned releases do.
 
 ## [Unreleased]
 
+### Security
+
+- **Built with Go 1.27.5.** Every release up to v0.15.0 was built with Go
+  1.25.0, and so carried the standard library bugs fixed since, including in
+  HTTP and JSON handling. The release now uses the same Go as the platform
+  and the Agent. Building from source needs Go 1.27.5 too.
+- `golang.org/x/crypto`, `golang.org/x/net` and `klauspost/compress` are
+  updated. Their open advisories are in code `stone` does not contain.
+
 ## [0.15.0] - 2026-12-30
 
 ### Removed

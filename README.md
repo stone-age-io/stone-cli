@@ -27,7 +27,7 @@ tar xzf stone_${VERSION}_linux_amd64.tar.gz     # unpacks ./stone, LICENSE, READ
 
 #    linux, darwin and windows are all built, amd64 and arm64 each:
 #    https://github.com/stone-age-io/stone-cli/releases/latest
-#    Or build it yourself, which needs Go 1.25+:  go build -o stone
+#    Or build it yourself, which needs Go 1.27.5+:  go build -o stone
 
 # 2) Create a context pointing at your platform server
 ./stone context create local \
@@ -869,7 +869,7 @@ go vet ./...
 go test ./...
 ```
 
-Module path: `github.com/stone-age-io/stone-cli`. Go 1.25+.
+Module path: `github.com/stone-age-io/stone-cli`. Go 1.27.5+.
 
 ### The entity table is checked against the platform's schema
 
