@@ -158,6 +158,8 @@ var deliberatelyOmitted = map[string][]string{
 	// rotate_keys is listed because pb-nats watches it, not because the CLI
 	// should offer it.
 	"nats_accounts": {
+		// Which account at Synadia Cloud this is. Hidden, written by the platform.
+		"synadia_account_id", "synadia_key_group_id",
 		"public_key", "private_key", "seed",
 		"signing_public_key", "signing_private_key", "signing_seed",
 		"signing_keys", "signing_keys_private",

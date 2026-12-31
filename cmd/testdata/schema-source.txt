@@ -8,9 +8,9 @@ the API. That includes the fields pb-nats and pb-nebula add to their own
 collections at boot, which the platform's schema.json does not declare.
 PocketBase's own system collections are dropped. Do not edit it by hand.
 
-platform release: v0.27.0
-platform commit:  7fc7fff
-generated:        2026-12-19
+platform release: v0.38.0-dirty
+platform commit:  dd9c815
+generated:        2026-12-31
 
 Refresh with:
   scripts/vendor-schema.sh [platform-checkout]

@@ -10,6 +10,12 @@ that period, and this file starts where the versioned releases do.
 
 ## [Unreleased]
 
+### Removed
+
+- **`--active` on `nebula-network`.** Nothing ever acted on it, and platform
+  v0.38.0 drops the field. If a workspace file under `nebula_networks/` has an
+  `active:` line, delete it.
+
 ## [0.14.1] - 2026-12-20
 
 **Exit codes a script can trust.** A mistyped subcommand under a group, such
