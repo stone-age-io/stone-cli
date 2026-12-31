@@ -77,6 +77,16 @@ if [ -z "$PLATFORM_RELEASE" ]; then
   exit 1
 fi
 
+# From 1.0 the footer says what a version number promises. A release candidate
+# says what it is for instead.
+case "$TAG" in
+  *-*) PROMISE="**This is a release candidate, for testing.** Only bug fixes go in between it
+and the final version. The install guides stay on the newest final release. Please
+[report what breaks](https://github.com/stone-age-io/stone-cli/issues)." ;;
+  *)   PROMISE="[Stability](https://github.com/stone-age-io/platform-docs/blob/main/docs/stability.md)
+lists what stays the same for all of 1.x." ;;
+esac
+
 cat <<EOF
 ## stone $TAG
 
@@ -110,7 +120,7 @@ exists in the console but has no flag, that is why. A vendored copy of the
 schema is checked against the field table on every build, so a collection that
 has moved fails loudly rather than reporting success and writing nothing.
 
-Pre-1.0: treat a minor version as potentially breaking, and pin what you deploy.
+$PROMISE
 
 **Full changelog**: https://github.com/stone-age-io/stone-cli/commits/$TAG
 EOF

@@ -2,13 +2,22 @@
 
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
-[Semantic Versioning](https://semver.org/spec/v2.0.0.html) — with the pre-1.0
-caveat that a minor version may break something. Pin what you deploy.
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html) from 1.0.0. Before
+that, a minor version could break something.
 
 History before `0.1.0` is not reconstructed here; `git log` is the record for
 that period, and this file starts where the versioned releases do.
 
 ## [Unreleased]
+
+**There is nothing to do.** `stone` works as in v0.16.0.
+
+### Changed
+
+- **From 1.0, what your scripts depend on stays stable.** [Stability](https://github.com/stone-age-io/platform-docs/blob/main/docs/stability.md) lists
+  the surfaces. A minor or patch release only adds to them, and only a major
+  release removes or changes one. A security fix is the one exception. The
+  `table` output is for people and can change: scripts read `-o json`.
 
 ## [0.16.0] - 2026-12-31
 
