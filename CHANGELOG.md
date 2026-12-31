@@ -10,6 +10,8 @@ that period, and this file starts where the versioned releases do.
 
 ## [Unreleased]
 
+## [0.15.1] - 2026-12-31
+
 ### Security
 
 - **Built with Go 1.27.5.** Every release up to v0.15.0 was built with Go
@@ -1052,7 +1054,8 @@ Summarising the state at first tag rather than the path to it:
 - `auth login` is interactive by design; credentials cannot be discovered by the
   CLI, which is also what stops an assistant authenticating as you.
 
-[Unreleased]: https://github.com/stone-age-io/stone-cli/compare/v0.15.0...HEAD
+[Unreleased]: https://github.com/stone-age-io/stone-cli/compare/v0.15.1...HEAD
+[0.15.1]: https://github.com/stone-age-io/stone-cli/compare/v0.15.0...v0.15.1
 [0.15.0]: https://github.com/stone-age-io/stone-cli/compare/v0.14.1...v0.15.0
 [0.14.1]: https://github.com/stone-age-io/stone-cli/compare/v0.14.0...v0.14.1
 [0.14.0]: https://github.com/stone-age-io/stone-cli/compare/v0.13.0...v0.14.0
