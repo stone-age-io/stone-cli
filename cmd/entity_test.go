@@ -54,6 +54,27 @@ var reservedFlags = map[string][]string{
 // therefore in scope for every subcommand.
 var persistentFlags = []string{"context", "output", "o", "debug"}
 
+// Only a Thing signs in, so only a Thing has to be given an email and a
+// password. The platform fills in the password of the other two.
+func TestOnlyAThingNeedsSignInDetails(t *testing.T) {
+	want := map[string]bool{"thing": true, "nats-user": false, "nebula-host": false}
+	for _, spec := range entitySpecs {
+		required, ok := want[spec.Name]
+		if !ok {
+			continue
+		}
+		delete(want, spec.Name)
+		for _, name := range []string{"email", "password"} {
+			if f := spec.field(name); f == nil || f.Required != required {
+				t.Errorf("%s --%s: want Required=%v, got %+v", spec.Name, name, required, f)
+			}
+		}
+	}
+	if len(want) != 0 {
+		t.Errorf("no spec for %v", want)
+	}
+}
+
 func TestEntitySpecsAreWellFormed(t *testing.T) {
 	if len(entitySpecs) == 0 {
 		t.Fatal("entitySpecs is empty: the CLI would expose no entity commands at all")

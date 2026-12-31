@@ -271,7 +271,7 @@ func syncNATSContextForCurrentOrg(client *pb.Client, c ctx.Context, orgID, orgNa
 		return natsx.SyncResult{}, "", fmt.Errorf("fetch nats_user: %w", err)
 	}
 	if nu == nil {
-		return natsx.SyncResult{}, "membership has no linked nats_user (the platform's hooks may not have provisioned one yet)", nil
+		return natsx.SyncResult{}, "your membership has no NATS identity. In the console, create a user under NATS > Users, then choose it in Settings > Operational Identity", nil
 	}
 	if verbose {
 		nid, _ := nu["id"].(string)

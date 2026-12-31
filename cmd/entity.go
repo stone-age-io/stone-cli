@@ -355,8 +355,9 @@ var entitySpecs = []EntitySpec{
 		KeyColumns: []string{"nats_username", "account_id", "role_id", "active", "bearer_token"},
 		LookupKey:  "nats_username",
 		Fields: []Field{
-			{Name: "email", Type: FString, Required: true, Help: "auth email (required by the auth collection)"},
-			{Name: "password", Type: FString, Required: true, Help: "auth password (min 8 chars)"},
+			// Nothing signs in as one. Platforms before v0.39.0 require both.
+			{Name: "email", Type: FString, Help: "not used; only a platform before v0.39.0 requires it"},
+			{Name: "password", Type: FString, Help: "not used; only a platform before v0.39.0 requires it (min 8 chars)"},
 			{Name: "nats_username", Type: FString, Required: true, Help: "NATS username"},
 			{Name: "description", Type: FString, Help: "free-form description"},
 			{Name: "account_id", Type: FID, Target: "nats_accounts", Required: true, Help: "NATS account name or id"},
@@ -534,8 +535,9 @@ var entitySpecs = []EntitySpec{
 		KeyColumns: []string{"hostname", "overlay_ip", "network_id", "is_lighthouse", "is_relay", "active"},
 		LookupKey:  "hostname",
 		Fields: []Field{
-			{Name: "email", Type: FString, Required: true, Help: "auth email (required by the auth collection)"},
-			{Name: "password", Type: FString, Required: true, Help: "auth password (min 8 chars)"},
+			// Nothing signs in as one. Platforms before v0.39.0 require both.
+			{Name: "email", Type: FString, Help: "not used; only a platform before v0.39.0 requires it"},
+			{Name: "password", Type: FString, Help: "not used; only a platform before v0.39.0 requires it (min 8 chars)"},
 			{Name: "hostname", Type: FString, Required: true, Help: "host hostname (unique)"},
 			{Name: "overlay_ip", Type: FString, Required: true, Help: "Nebula overlay IP within the network's CIDR"},
 			{Name: "network_id", Type: FID, Target: "nebula_networks", Required: true, Help: "Nebula network name or id"},
@@ -922,7 +924,8 @@ func splitFields(s string) []string {
 }
 
 func buildCreateCmd(spec EntitySpec) *cobra.Command {
-	hasPassword := spec.field("password") != nil
+	pwField := spec.field("password")
+	hasPassword := pwField != nil
 	cmd := &cobra.Command{
 		Use:   "create",
 		Short: fmt.Sprintf("Create a %s", spec.Name),
@@ -935,7 +938,7 @@ func buildCreateCmd(spec EntitySpec) *cobra.Command {
 			if hasPassword {
 				rnd, _ := cmd.Flags().GetBool("random-password")
 				pwSet := cmd.Flags().Changed("password")
-				if !rnd && !pwSet {
+				if pwField.Required && !rnd && !pwSet {
 					return errors.New("must pass --password or --random-password")
 				}
 				if rnd && pwSet {

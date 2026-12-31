@@ -10,6 +10,18 @@ that period, and this file starts where the versioned releases do.
 
 ## [Unreleased]
 
+### Changed
+
+- **`nats-user create` and `nebula-host create` no longer need `--email` and
+  `--password`.** Nothing signs in as either one. This needs platform v0.39.0;
+  an older platform still asks for both.
+
+### Fixed
+
+- **`stone nats sync-context` says what to do when you have no NATS identity.**
+  It blamed the platform's hooks, which never create one: you choose it in the
+  console, under Settings.
+
 ## [0.15.1] - 2026-12-31
 
 ### Security
