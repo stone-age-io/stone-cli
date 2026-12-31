@@ -10,6 +10,8 @@ that period, and this file starts where the versioned releases do.
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-30
+
 ### Removed
 
 - **`--active` on `nebula-network`.** Nothing ever acted on it, and platform
@@ -1041,7 +1043,9 @@ Summarising the state at first tag rather than the path to it:
 - `auth login` is interactive by design; credentials cannot be discovered by the
   CLI, which is also what stops an assistant authenticating as you.
 
-[Unreleased]: https://github.com/stone-age-io/stone-cli/compare/v0.14.0...HEAD
+[Unreleased]: https://github.com/stone-age-io/stone-cli/compare/v0.15.0...HEAD
+[0.15.0]: https://github.com/stone-age-io/stone-cli/compare/v0.14.1...v0.15.0
+[0.14.1]: https://github.com/stone-age-io/stone-cli/compare/v0.14.0...v0.14.1
 [0.14.0]: https://github.com/stone-age-io/stone-cli/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/stone-age-io/stone-cli/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/stone-age-io/stone-cli/compare/v0.11.0...v0.12.0
